@@ -42,7 +42,7 @@ jobs:
         run: npm run format
       - name: Install firebase-functions@7
         if: matrix.firebase-functions == '7'
-        run: npm install --no-save firebase-functions@7.4.0
+        run: npm install --no-save firebase-functions@^7
       - name: Assert firebase-functions major is 7
         if: matrix.firebase-functions == '7'
         run: node -e "const v = require('./node_modules/firebase-functions/package.json').version; console.log(v); if (!v.startsWith('7.')) process.exit(1)"
