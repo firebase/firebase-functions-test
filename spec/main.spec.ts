@@ -27,7 +27,7 @@ import * as functions from 'firebase-functions/v1';
 import { set } from 'lodash';
 
 import { mockConfig, makeChange, wrap } from '../src/main';
-import { _makeResourceName, _extractParams, _isConfigRemoved } from '../src/v1';
+import { _makeResourceName, _extractParams } from '../src/v1';
 import { features } from '../src/features';
 import { FirebaseFunctionsTest } from '../src/lifecycle';
 import { alerts } from 'firebase-functions/v2';
@@ -378,19 +378,17 @@ describe('main', () => {
     });
   });
 
-  describe('#_isConfigRemoved', () => {
-    it('should be true exactly when firebase-functions v7+ is installed', () => {
-      const pkgPath = path.resolve(
-        __dirname,
-        '../../node_modules/firebase-functions/package.json'
-      );
-      const { version } = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-      const major = parseInt(version.split('.')[0], 10);
-      expect(_isConfigRemoved()).to.equal(major >= 7);
-    });
-  });
-
   describe('#mockConfig', () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          __dirname,
+          '../../node_modules/firebase-functions/package.json'
+        ),
+        'utf8'
+      )
+    );
+    const configRemoved = parseInt(version.split('.')[0], 10) >= 7;
     let config: Record<string, unknown>;
 
     beforeEach(() => {
@@ -401,7 +399,7 @@ describe('main', () => {
       delete process.env.CLOUD_RUNTIME_CONFIG;
     });
 
-    if (_isConfigRemoved()) {
+    if (configRemoved) {
       it('should throw explaining that functions.config() was removed', () => {
         expect(() => mockConfig(config)).to.throw(
           'mockConfig() is not supported with firebase-functions v7+'
