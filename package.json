@@ -1,6 +1,6 @@
 {
   "name": "firebase-functions-test",
-  "version": "3.5.0",
+  "version": "4.0.0",
   "description": "A testing companion to firebase-functions.",
   "main": "lib/index.js",
   "scripts": {
