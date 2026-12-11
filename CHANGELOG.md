@@ -6,3 +6,7 @@
 - breaking: type `makeDocumentSnapshot` as returning a `QueryDocumentSnapshot` when given data and a `DocumentSnapshot` when given `{}`, rather than `any` (#327)
 - breaking: `WrappedV2CallableFunction` now takes the callable's request data and return types (`WrappedV2CallableFunction<T, Return>`), and wrapped v2 callables check the request against the callable's data type. Code that named `WrappedV2CallableFunction<Return>` should pass both type arguments (#257)
 - fix: raise lodash to `^4.18.1` to pick up fixes for GHSA-r5fr-rjxr-66jc and GHSA-f23m-r3pf-42rh (#341)
+- fix: route v2 callable functions through `wrapV2` by checking trigger/platform instead of arity, fixing `wrap()` on `firebase-functions` v7 (#311)
+- fix: honor `options.firebaseApp` in `makeDocumentSnapshot` instead of checking `options.app` (#330)
+- fix: serialize `DocumentReference` fields in `objectToValueProto` with the Firestore instance's project ID, database ID, and `documents` path segment (#336)
+- fix: populate `context.resource.service` in v1 mocked events by returning the matched provider in `serviceFromEventType` (#321)
