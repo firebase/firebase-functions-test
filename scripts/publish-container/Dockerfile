@@ -1,4 +1,4 @@
-FROM node:22
+FROM node:24
 
 # Install dependencies
 RUN apt-get update && \
