@@ -38,7 +38,12 @@ import {
 
 import { wrapV1, WrappedFunction, WrappedScheduledFunction } from './v1';
 
-import { wrapV2, WrappedV2Function, WrappedV2CallableFunction } from './v2';
+import {
+  wrapV2,
+  WrappedV2Function,
+  WrappedV2CallableFunction,
+  isCallableV2Function,
+} from './v2';
 
 type HttpsFunctionOrCloudFunctionV1<T, U> = U extends HttpsFunction &
   Runnable<T>
@@ -59,14 +64,14 @@ export {
 } from './v1';
 
 // V2 Exports
-export { WrappedV2Function } from './v2';
+export { WrappedV2Function, WrappedV2CallableFunction } from './v2';
 
 export function wrap<T>(
   cloudFunction: HttpsFunction & Runnable<T>
 ): WrappedFunction<T, HttpsFunction & Runnable<T>>;
-export function wrap<T>(
-  cloudFunction: CallableFunction<any, T>
-): WrappedV2CallableFunction<T>;
+export function wrap<T, Return>(
+  cloudFunction: CallableFunction<T, Return>
+): WrappedV2CallableFunction<T, Return>;
 export function wrap<T>(
   cloudFunction: CloudFunctionV1<T>
 ): WrappedScheduledFunction | WrappedFunction<T>;
@@ -79,7 +84,12 @@ export function wrap<T, V extends CloudEvent<unknown>>(
   | WrappedScheduledFunction
   | WrappedFunction<T>
   | WrappedV2Function<V>
-  | WrappedV2CallableFunction<T> {
+  | WrappedV2CallableFunction<any, any> {
+  // v2 callables are checked by trigger rather than arity, since
+  // firebase-functions@7 wraps them in rest-param functions of length 0.
+  if (isCallableV2Function(cloudFunction)) {
+    return wrapV2(cloudFunction);
+  }
   if (isV2CloudFunction<V>(cloudFunction)) {
     return wrapV2<V>(cloudFunction as CloudFunctionV2<V>);
   }
