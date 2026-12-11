@@ -416,7 +416,7 @@ describe('main', () => {
     } else {
       it('should mock functions.config()', () => {
         mockConfig(config);
-        expect(functions.config()).to.deep.equal(config);
+        expect((functions.config as () => unknown)()).to.deep.equal(config);
       });
 
       it('should purge singleton config object when it is present', () => {
@@ -424,7 +424,7 @@ describe('main', () => {
         config.foo = { baz: 'qux' };
         mockConfig(config);
 
-        expect(functions.config()).to.deep.equal(config);
+        expect((functions.config as () => unknown)()).to.deep.equal(config);
       });
     }
   });
