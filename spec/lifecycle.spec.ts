@@ -23,7 +23,6 @@
 import { expect } from 'chai';
 
 import { FirebaseFunctionsTest } from '../src/lifecycle';
-import { mockConfig } from '../src/main';
 import { afterEach } from 'mocha';
 
 describe('lifecycle', () => {
@@ -87,7 +86,9 @@ describe('lifecycle', () => {
     it('deletes all the env variables if they did not previously exist', () => {
       let test = new FirebaseFunctionsTest();
       test.init();
-      mockConfig({ foo: { bar: 'faz ' } });
+      process.env.CLOUD_RUNTIME_CONFIG = JSON.stringify({
+        foo: { bar: 'faz ' },
+      });
       test.cleanup();
       expect(process.env.FIREBASE_CONFIG).to.be.undefined;
       expect(process.env.GCLOUD_PROJECT).to.be.undefined;
@@ -103,7 +104,9 @@ describe('lifecycle', () => {
       let test = new FirebaseFunctionsTest();
 
       test.init();
-      mockConfig({ foo: { bar: 'faz ' } });
+      process.env.CLOUD_RUNTIME_CONFIG = JSON.stringify({
+        foo: { bar: 'faz ' },
+      });
       test.cleanup();
 
       expect(process.env.FIREBASE_CONFIG).to.equal('oldFb');

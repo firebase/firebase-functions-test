@@ -27,7 +27,6 @@ import {
   EventContext,
   Change,
   https,
-  config,
   database,
   firestore,
   HttpsFunction,
@@ -369,10 +368,24 @@ export function makeChange<T>(before: T, after: T): Change<T> {
   return Change.fromObjects(before, after);
 }
 
-/** Mock values returned by `functions.config()`. */
+/**
+ * Mock values returned by `functions.config()`.
+ *
+ * @deprecated `functions.config()` was removed in `firebase-functions` v7.
+ * Migrate to environment parameters using `firebase-functions/params`:
+ * https://firebase.google.com/docs/functions/config-env#migrate-config
+ * @throws If the installed `firebase-functions` is v7 or later.
+ */
 export function mockConfig(conf: { [key: string]: { [key: string]: any } }) {
-  if (resetCache) {
-    resetCache();
+  // `resetCache` is exported from firebase-functions/v1 in v4-v6 and removed in v7.
+  if (typeof resetCache !== 'function') {
+    throw new Error(
+      'mockConfig() is not supported with firebase-functions v7+ because ' +
+        'functions.config() was removed. Migrate to environment parameters ' +
+        'using the params module. Migration guide: ' +
+        'https://firebase.google.com/docs/functions/config-env#migrate-config'
+    );
   }
+  resetCache();
   process.env.CLOUD_RUNTIME_CONFIG = JSON.stringify(conf);
 }

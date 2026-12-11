@@ -21,6 +21,8 @@
 // SOFTWARE.
 
 import { expect } from 'chai';
+import * as fs from 'fs';
+import * as path from 'path';
 import * as functions from 'firebase-functions/v1';
 import { set } from 'lodash';
 
@@ -377,6 +379,16 @@ describe('main', () => {
   });
 
   describe('#mockConfig', () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          __dirname,
+          '../../node_modules/firebase-functions/package.json'
+        ),
+        'utf8'
+      )
+    );
+    const configRemoved = parseInt(version.split('.')[0], 10) >= 7;
     let config: Record<string, unknown>;
 
     beforeEach(() => {
@@ -387,17 +399,33 @@ describe('main', () => {
       delete process.env.CLOUD_RUNTIME_CONFIG;
     });
 
-    it('should mock functions.config()', () => {
-      mockConfig(config);
-      expect(functions.config()).to.deep.equal(config);
-    });
+    if (configRemoved) {
+      it('should throw explaining that functions.config() was removed', () => {
+        expect(() => mockConfig(config)).to.throw(
+          'mockConfig() is not supported with firebase-functions v7+'
+        );
+        expect(() => mockConfig(config)).to.throw(
+          'https://firebase.google.com/docs/functions/config-env#migrate-config'
+        );
+      });
 
-    it('should purge singleton config object when it is present', () => {
-      mockConfig(config);
-      config.foo = { baz: 'qux' };
-      mockConfig(config);
+      it('should not set CLOUD_RUNTIME_CONFIG when throwing', () => {
+        expect(() => mockConfig(config)).to.throw();
+        expect(process.env.CLOUD_RUNTIME_CONFIG).to.be.undefined;
+      });
+    } else {
+      it('should mock functions.config()', () => {
+        mockConfig(config);
+        expect((functions.config as () => unknown)()).to.deep.equal(config);
+      });
 
-      expect(functions.config()).to.deep.equal(config);
-    });
+      it('should purge singleton config object when it is present', () => {
+        mockConfig(config);
+        config.foo = { baz: 'qux' };
+        mockConfig(config);
+
+        expect((functions.config as () => unknown)()).to.deep.equal(config);
+      });
+    }
   });
 });

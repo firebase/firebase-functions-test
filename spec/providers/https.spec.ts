@@ -3,7 +3,7 @@ import * as functions from 'firebase-functions/v1';
 import fft = require('../../src/index');
 
 const cfToUpperCaseOnRequest = functions.https.onRequest((req, res) => {
-  res.json({ msg: req.params.message.toUpperCase() });
+  res.json({ msg: String(req.params.message).toUpperCase() });
 });
 
 const cfToUpperCaseOnCall = functions.https.onCall((data, context) => {
